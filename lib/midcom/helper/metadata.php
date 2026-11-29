@@ -422,7 +422,7 @@ class midcom_helper_metadata
 
         if (($this->get('locked') + (midcom::get()->config->get('metadata_lock_timeout') * 60)) < time()) {
             // lock expired, explicitly clear lock
-            $this->unlock();
+            $this->__object->unlock();
             return false;
         }
 
@@ -443,6 +443,9 @@ class midcom_helper_metadata
     public function lock() : bool
     {
         midcom::get()->auth->require_do('midgard:update', $this->__object);
+        if (midcom::get()->config->get('metadata_lock_timeout') <= 0) {
+            return true;
+        }
         return $this->__object->lock();
     }
 
